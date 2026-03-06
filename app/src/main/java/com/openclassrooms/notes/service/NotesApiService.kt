@@ -19,4 +19,9 @@ interface NotesApiService {
      */
     fun getAllNotes(): List<Note>
 
+    /**
+     * Clear all the notes
+     */
+    fun clearNotes()
+
 }

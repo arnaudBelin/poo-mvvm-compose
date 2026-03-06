@@ -11,12 +11,15 @@ class LocalNotesApiService : NotesApiService {
         Note("La vie est belle", "La vie est belle, pleine de choses à voir et à faire. Profitez de chaque moment et ne laissez jamais personne vous dire que vous ne pouvez pas faire ce que vous voulez."),
     )
 
-
     override fun addNote(note: Note) {
         notes.add(note)
     }
 
     override fun getAllNotes(): List<Note> {
         return notes.toList()
+    }
+
+    override fun clearNotes() {
+        notes.clear()
     }
 }

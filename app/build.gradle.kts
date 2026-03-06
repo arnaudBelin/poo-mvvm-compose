@@ -66,5 +66,6 @@ dependencies {
 
     implementation("com.google.dagger:hilt-android:2.51.1")
     implementation("io.github.serpro69:kotlin-faker:1.15.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     ksp("com.google.dagger:hilt-compiler:2.51.1")
 }
