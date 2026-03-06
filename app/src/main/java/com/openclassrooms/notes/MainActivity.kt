@@ -3,6 +3,7 @@ package com.openclassrooms.notes
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,27 +22,32 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.openclassrooms.notes.model.Note
 import com.openclassrooms.notes.repository.NotesRepository
 import com.openclassrooms.notes.ui.theme.NotesTheme
+import com.openclassrooms.notes.viewModel.NoteViewModel
+import kotlinx.coroutines.launch
 
 /**
  * The main activity for the app.
  */
 class MainActivity : ComponentActivity() {
 
-    private val notesRepository = NotesRepository()
-
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val viewModel: NoteViewModel by viewModels()
 
         setContent {
             NotesTheme {
@@ -57,7 +63,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Notes(
                         modifier = Modifier.padding(it),
-                        notesRepository = notesRepository
+                        viewModel = viewModel
                     )
                 }
             }
@@ -69,9 +75,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Notes(
     modifier: Modifier = Modifier,
-    notesRepository: NotesRepository
+    viewModel: NoteViewModel
 ) {
-    val notes by notesRepository.notes.collectAsStateWithLifecycle(emptyList())
+    val notes = viewModel.noteState.collectAsState(initial = listOf()).value
 
     LazyVerticalStaggeredGrid(
         modifier = modifier.fillMaxSize(),
