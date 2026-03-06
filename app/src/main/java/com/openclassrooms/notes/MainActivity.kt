@@ -15,8 +15,13 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -37,22 +43,47 @@ import com.openclassrooms.notes.model.Note
 import com.openclassrooms.notes.repository.NotesRepository
 import com.openclassrooms.notes.ui.theme.NotesTheme
 import com.openclassrooms.notes.viewModel.NoteViewModel
+import dagger.hilt.android.AndroidEntryPoint
+import io.github.serpro69.kfaker.Faker
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * The main activity for the app.
  */
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val viewModel: NoteViewModel by viewModels()
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val viewModel: NoteViewModel by viewModels()
+
+        viewModel.fetchNotes()
 
         setContent {
             NotesTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    floatingActionButtonPosition = FabPosition.End,
+                    floatingActionButton = {
+                        FloatingActionButton(
+                            onClick = {
+                                val faker = Faker()
+                                val title = faker.backToTheFuture.characters()
+                                val body = faker.backToTheFuture.quotes()
+                                viewModel.addNote(Note(title, body))
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = "Add note"
+                            )
+                        }
+                    },
                     topBar = {
                         TopAppBar(
                             title = {
@@ -63,7 +94,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     Notes(
                         modifier = Modifier.padding(it),
-                        viewModel = viewModel
+                        notes = viewModel.noteState.collectAsState(initial = listOf()).value
                     )
                 }
             }
@@ -75,10 +106,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Notes(
     modifier: Modifier = Modifier,
-    viewModel: NoteViewModel
+    notes: List<Note>
 ) {
-    val notes = viewModel.noteState.collectAsState(initial = listOf()).value
-
     LazyVerticalStaggeredGrid(
         modifier = modifier.fillMaxSize(),
         columns = StaggeredGridCells.Fixed(LocalContext.current.resources.getInteger(R.integer.span_count)),
@@ -106,7 +135,7 @@ private fun NoteItem(note: Note) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(
                 text = note.title,
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.headlineSmall
             )
             Text(
                 modifier = Modifier.padding(top = 8.dp),
